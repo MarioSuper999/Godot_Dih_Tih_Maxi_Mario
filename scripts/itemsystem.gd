@@ -42,23 +42,11 @@ func _process(_delta: float) -> void:
 		var distance = global_position.distance_to(pbody.global_position)
 		itemtxt.pixel_size = distance * 0.008 * textandIconScaling
 		textball.pixel_size = distance * 0.002 * textandIconScaling
-		if charnear and Input.is_action_just_pressed("pickup") and pbody.rhand != null and not cant_pickup:
-			print(pbody.rhand)
-			print(pbody)
-			if pbody.rhand != null:
-				if $Area3D.is_connected("body_exited", _on_area_3d_body_exited):
-					$Area3D.disconnect("body_exited",_on_area_3d_body_exited)
-				if $Area3D.is_connected("body_entered", _on_area_3d_body_entered):
-					$Area3D.disconnect("body_entered", _on_area_3d_body_entered)
-				reparent(pbody.rhand, false)
-				global_position = pbody.rhand.global_position
-				global_rotation = pbody.rhand.global_rotation
-				$itemtext.visible = false
-				$textballl.visible = false
-				picked_up = true
-				emit_signal("itempickup", icon, itemname, picked_up)
-			else:
-				print(pbody.rhand)
+		if not picked_up:
+			if charnear and Input.is_action_just_pressed("pickup") and pbody.rhand != null and not cant_pickup:
+				$pickuptime.start()
+			elif Input.is_action_just_released("pickup"):
+				$pickuptime.stop()
 
 		
 		if Input.is_action_just_pressed("drop") and picked_up == true:
@@ -74,9 +62,23 @@ func _process(_delta: float) -> void:
 func _change_pickup(state):
 	cant_pickup = state
 
+func _pickupwasheld():
+	if pbody.rhand != null:
+		$pickuptime.stop()
+		if $Area3D.is_connected("body_exited", _on_area_3d_body_exited):
+			$Area3D.disconnect("body_exited",_on_area_3d_body_exited)
+		if $Area3D.is_connected("body_entered", _on_area_3d_body_entered):
+			$Area3D.disconnect("body_entered", _on_area_3d_body_entered)
+		reparent(pbody.rhand, false)
+		global_position = pbody.rhand.global_position
+		global_rotation = pbody.rhand.global_rotation
+		$itemtext.visible = false
+		$textballl.visible = false
+		picked_up = true
+		emit_signal("itempickup", icon, itemname, picked_up)
 
 func _on_area_3d_body_entered(body: Node3D) -> void:
-	if body.get_class() == "CharacterBody3D":
+	if body.name == "Player":
 		charnear = true
 		pbody = body
 		%itemtext.visible = true

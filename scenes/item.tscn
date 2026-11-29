@@ -60,5 +60,8 @@ texture = SubResource("ImageTexture_w5h6m")
 transform = Transform3D(0.5, 0, 0, 0, -2.1855694e-08, -0.5, 0, 0.5, -2.1855694e-08, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_s8enn")
 
+[node name="pickuptime" type="Timer" parent="." unique_id=312710884]
+
 [connection signal="body_entered" from="Area3D" to="." method="_on_area_3d_body_entered"]
 [connection signal="body_exited" from="Area3D" to="." method="_on_area_3d_body_exited"]
+[connection signal="timeout" from="pickuptime" to="." method="_pickupwasheld"]

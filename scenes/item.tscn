@@ -2,11 +2,14 @@
 
 [ext_resource type="Script" uid="uid://b25mblljjlp02" path="res://scripts/itemsystem.gd" id="1_tnite"]
 [ext_resource type="Image" uid="uid://bwb5oplacr7lm" path="res://assets/shared image.jpeg" id="2_s8enn"]
-
-[sub_resource type="Resource" id="Resource_l4kt4"]
-metadata/__load_path__ = "res://prefabs/pngfind.com-dot-png-997308.png"
+[ext_resource type="Texture2D" uid="uid://bqa6koxf6hkc4" path="res://assets/progress-bar-circle.png" id="3_vljjh"]
+[ext_resource type="Texture2D" uid="uid://ddxv2qx6a10xw" path="res://assets/progress-bar-frame.png" id="4_ro5b8"]
+[ext_resource type="Script" uid="uid://diixdryxn5tof" path="res://scenes/pickuprogress.gd" id="5_ro5b8"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_lopi8"]
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_6aock"]
+viewport_path = NodePath("Icons/SubViewport")
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_lbhrr"]
 height = 1.4714355
@@ -16,7 +19,7 @@ radius = 7.963867
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_s8enn"]
 
-[node name="Item" type="RigidBody3D" unique_id=1765551447 node_paths=PackedStringArray("itemtxt", "textball")]
+[node name="Item" type="RigidBody3D" unique_id=1765551447 node_paths=PackedStringArray("itemtxt", "icons", "progressbar")]
 axis_lock_linear_x = true
 axis_lock_linear_z = true
 axis_lock_angular_x = true
@@ -24,14 +27,36 @@ axis_lock_angular_y = true
 axis_lock_angular_z = true
 mass = 0.003
 script = ExtResource("1_tnite")
-floatingimage = SubResource("Resource_l4kt4")
 mesh = SubResource("CapsuleMesh_lopi8")
 icon = ExtResource("2_s8enn")
 itemname = "Trackmanien"
+Wait_time = 10.0
 distancetoItem = 2.222
-textandIconScaling = 0.666
+textandIconScaling = 0.584
 itemtxt = NodePath("itemtext")
-textball = NodePath("textballl")
+icons = NodePath("Icons")
+progressbar = NodePath("Icons/SubViewport/pickuprogress")
+
+[node name="Icons" type="Sprite3D" parent="." unique_id=141966556]
+transform = Transform3D(0.295, 0, 0, 0, 0.295, 0, 0, 0, 0.295, 0, 1.4840084, 0)
+billboard = 1
+texture = SubResource("ViewportTexture_6aock")
+
+[node name="SubViewport" type="SubViewport" parent="Icons" unique_id=134864463]
+transparent_bg = true
+size = Vector2i(128, 128)
+
+[node name="pickuprogress" type="TextureProgressBar" parent="Icons/SubViewport" unique_id=279639735]
+offset_right = 128.0
+offset_bottom = 128.0
+fill_mode = 4
+texture_under = ExtResource("3_vljjh")
+texture_over = ExtResource("4_ro5b8")
+texture_progress = ExtResource("3_vljjh")
+tint_under = Color(0, 0, 0, 0.3137255)
+tint_over = Color(0, 0, 0, 0.15686275)
+tint_progress = Color(0, 0.9379754, 0, 1)
+script = ExtResource("5_ro5b8")
 
 [node name="Area3D" type="Area3D" parent="." unique_id=1256067983]
 
@@ -61,6 +86,7 @@ transform = Transform3D(0.5, 0, 0, 0, -2.1855694e-08, -0.5, 0, 0.5, -2.1855694e-
 shape = SubResource("CapsuleShape3D_s8enn")
 
 [node name="pickuptime" type="Timer" parent="." unique_id=312710884]
+wait_time = 0.5
 
 [connection signal="body_entered" from="Area3D" to="." method="_on_area_3d_body_entered"]
 [connection signal="body_exited" from="Area3D" to="." method="_on_area_3d_body_exited"]

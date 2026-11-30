@@ -12,17 +12,20 @@ extends RigidBody3D
 @export_range (0,10) var distancetoItem : float
 @export_range (0,2) var textandIconScaling : float
 
-@export_group("Scene specific")
+@export_group("Scene specific (No touchy)")
 
 @export var itemtxt : Label3D
 @export var icons : Sprite3D
 @export var progressbar : TextureProgressBar
+@export var reversepickuptime : Timer
 
 var charnear : bool
 var pbody : Node3D
 var cant_pickup : bool
 var picked_up := false
 signal itempickup
+var change_direction = false
+var timeleft : float
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -36,8 +39,10 @@ func _ready() -> void:
 	$ANmedif.shape = mesh.create_trimesh_shape()
 	if Wait_time < 0.000000001:
 		$pickuptime.wait_time = 0.000000001
+		reversepickuptime.wait_time = 0.000000001
 	else:
 		$pickuptime.wait_time = Wait_time
+		reversepickuptime.wait_time = Wait_time
 	
 
 
@@ -50,11 +55,23 @@ func _process(_delta: float) -> void:
 		icons.pixel_size = distance * 0.013 * textandIconScaling
 		if not picked_up:
 			if charnear and Input.is_action_just_pressed("pickup") and pbody.rhand != null and not cant_pickup:
+				#if reversepickuptime.is_stopped():
+					#$pickuptime.wait_time = Wait_time
+				#else:
+					#$pickuptime.wait_time = reversepickuptime.time_left
 				$pickuptime.start()
+				reversepickuptime.stop()
 				icons.visible = true
+				change_direction = false
+
 			elif Input.is_action_just_released("pickup"):
-				$pickuptime.stop()
-				icons.visible = false
+				reversepickuptime.wait_time = $pickuptime.wait_time
+				reversepickuptime.start()
+				change_direction = true
+				timeleft = $pickuptime.time_left
+				print(timeleft, "Timeleft")
+				#$pickuptime.stop()
+				#icons.visible = false
 
 		
 		if Input.is_action_just_pressed("drop") and picked_up == true:
@@ -64,11 +81,13 @@ func _process(_delta: float) -> void:
 			itemtxt.visible = true
 			picked_up = false
 			emit_signal("itempickup", icon, itemname, picked_up)
-	if not $pickuptime.is_stopped():
+	if not change_direction:
 		progressbar.set_progress_value((100 / $pickuptime.wait_time) * $pickuptime.time_left)
+	else:
+		progressbar.set_progress_value((100 / $pickuptime.wait_time) * (10-$pickuptime.time_left) + 10 * timeleft)
+		print(((100 / $pickuptime.wait_time) * (10-$pickuptime.time_left) + 10 * timeleft))
 
-
-
+	
 func _change_pickup(state):
 	cant_pickup = state
 
@@ -100,3 +119,7 @@ func _on_area_3d_body_exited(body: Node3D) -> void:
 		pbody = null
 		itemtxt.visible = false
 		icons.visible = false
+
+
+func _on_reversepickuptime_timeout() -> void:
+	reversepickuptime.stop()

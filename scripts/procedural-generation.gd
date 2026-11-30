@@ -42,9 +42,7 @@ func place_box(box, branch_index, results):
 	
 	var prev_size = boxes_size[branch_index]
 	if not move_box(branch_index, size, prev_size, axis, box):
-		print("k")
 		return false
-	print("i")
 	return true
 	
 	#return false

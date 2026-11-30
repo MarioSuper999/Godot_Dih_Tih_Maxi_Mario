@@ -11,7 +11,7 @@ var boxes_size: Array = []
 var is_generating = false
 
 func _ready() -> void:
-	get_box("square")	
+	get_box("square")
 	genPath(pathlen)
 	await $"..".ready
 	

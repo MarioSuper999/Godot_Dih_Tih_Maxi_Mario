@@ -42,9 +42,9 @@ func place_box(box, branch_index, results):
 	
 	var prev_size = boxes_size[branch_index]
 	if not move_box(branch_index, size, prev_size, axis, box):
-		print("k")
+		print("box not moved")
 		return false
-	print("i")
+	print("box moved")
 	return true
 	
 	#return false
@@ -116,7 +116,7 @@ func  move_box(branch_index, size, prev_size, axis, box):
 func collides(box) ->  bool:
 	var shape_node = box.get_node_or_null("Area3D/CollisionShape3D")
 	if not shape_node:
-		#print("k")
+		print("No shape_node")
 		return true
 	
 	var space_state = box.get_world_3d().direct_space_state
@@ -124,13 +124,16 @@ func collides(box) ->  bool:
 	var query = PhysicsShapeQueryParameters3D.new()
 	query.shape = shape_node.shape
 	query.transform = shape_node.global_transform
-	query.exclude = [box.get_rid()]
+	var child_nodes = []
+	for n in box.get_children():
+		child_nodes.append(n)
+	query.exclude = child_nodes
 	var results = space_state.intersect_shape(query)
 	if results.size() > 0:
-		#print("collides with", results)
+		print("collides with", results)
 		#print(box.position)
 		return true
-	#print("no collision")
+	print("no collision")
 	return false
 	
 	

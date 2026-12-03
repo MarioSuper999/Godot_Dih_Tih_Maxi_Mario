@@ -69,7 +69,6 @@ func _process(_delta: float) -> void:
 				reversepickuptime.start()
 				change_direction = true
 				timeleft = $pickuptime.time_left
-				print(timeleft, "Timeleft")
 				#$pickuptime.stop()
 				#icons.visible = false
 
@@ -82,10 +81,10 @@ func _process(_delta: float) -> void:
 			picked_up = false
 			emit_signal("itempickup", icon, itemname, picked_up)
 	if not change_direction:
-		progressbar.set_progress_value((100 / $pickuptime.wait_time) * $pickuptime.time_left)
+		progressbar.set_progress_value(($pickuptime.time_left / Wait_time) * 100)
 	else:
-		progressbar.set_progress_value((100 / $pickuptime.wait_time) * (10-$pickuptime.time_left) + 10 * timeleft)
-		print(((100 / $pickuptime.wait_time) * (10-$pickuptime.time_left) + 10 * timeleft))
+		progressbar.set_progress_value((1-$pickuptime.time_left / Wait_time + timeleft / Wait_time) * 100)
+		print((1-$pickuptime.time_left / Wait_time) * 100)
 
 	
 func _change_pickup(state):
